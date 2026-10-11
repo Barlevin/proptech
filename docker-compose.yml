@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: proptech-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: proptech
+      POSTGRES_PASSWORD: proptech
+      POSTGRES_DB: proptech
+    ports:
+      - "5433:5432"
+    volumes:
+      - proptech-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proptech"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  proptech-db:
