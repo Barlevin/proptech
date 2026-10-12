@@ -16,7 +16,11 @@ async function resetDb() {
 }
 
 async function login(phone: string) {
-  const otp = await request(app).post('/api/auth/otp/request').send({ phone }).expect(200);
+  const otp = await request(app)
+    .post('/api/auth/otp/request')
+    .set('Content-Type', 'application/vnd.homematch+json')
+    .send(JSON.stringify({ phone }))
+    .expect(200);
   expect(otp.body.devCode).toMatch(/^\d{6}$/);
   const res = await request(app).post('/api/auth/otp/verify').send({ phone, code: otp.body.devCode }).expect(200);
   return { token: res.body.accessToken as string, cookies: res.headers['set-cookie'] as unknown as string[] };
