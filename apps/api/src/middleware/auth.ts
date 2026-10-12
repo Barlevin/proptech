@@ -22,11 +22,19 @@ export function signAccessToken(user: AuthUser): string {
   return jwt.sign({ sub: user.id, role: user.role }, env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
 }
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+/** Some hosting proxies strip `Authorization`, so the web client also sends the token as `X-Access-Token`. */
+function accessToken(req: Request): string | undefined {
   const header = req.headers.authorization;
-  if (!header?.startsWith('Bearer ')) throw unauthorized();
+  if (header?.startsWith('Bearer ')) return header.slice(7);
+  const fallback = req.headers['x-access-token'];
+  return typeof fallback === 'string' && fallback ? fallback : undefined;
+}
+
+export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+  const token = accessToken(req);
+  if (!token) throw unauthorized();
   try {
-    const payload = jwt.verify(header.slice(7), env.JWT_ACCESS_SECRET) as jwt.JwtPayload;
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as jwt.JwtPayload;
     req.user = { id: payload.sub as string, role: (payload.role as Role | null) ?? null };
   } catch {
     throw unauthorized('token_expired');

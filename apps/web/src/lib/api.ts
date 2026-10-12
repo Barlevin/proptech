@@ -40,7 +40,10 @@ export function refreshSession(): Promise<AuthResponse | null> {
 async function send(path: string, opts: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = {};
   const token = useSession.getState().accessToken;
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+    headers['X-Access-Token'] = token;
+  }
   // Some hosting proxies parse and swallow `application/json` bodies; a vendor +json type passes through intact.
   if (opts.body !== undefined) headers['Content-Type'] = 'application/vnd.homematch+json';
 

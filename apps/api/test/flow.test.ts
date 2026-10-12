@@ -87,6 +87,12 @@ describe('buyer flow: preferences → feed → like → pay → contact', () => 
     expect(res.body.error).toBe('preferences_required');
   });
 
+  it('accepts the access token from X-Access-Token when Authorization is stripped', async () => {
+    await request(app).get('/api/me').set('X-Access-Token', token).expect(200);
+    const bad = await request(app).get('/api/me').set('X-Access-Token', 'not-a-token').expect(401);
+    expect(bad.body.error).toBe('token_expired');
+  });
+
   it('shows masked, scored cards matching the preferences', async () => {
     const city = await prisma.city.findFirstOrThrow();
     await request(app)
