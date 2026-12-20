@@ -12,6 +12,7 @@ import {
   deleteImage,
   interestedBuyers,
   loadOwnedProperty,
+  nearbyDeals,
   propertyStats,
   publishProperty,
   reorderImages,
@@ -105,6 +106,10 @@ propertiesRouter.patch('/:id/status', async (req, res) => {
 
 propertiesRouter.get('/:id/stats', async (req, res) => {
   res.json(await propertyStats(currentUser(req), req.params.id));
+});
+
+propertiesRouter.get('/:id/nearby-deals', async (req, res) => {
+  res.json(await nearbyDeals(currentUser(req), req.params.id));
 });
 
 propertiesRouter.get('/:id/interested', async (req, res) => {

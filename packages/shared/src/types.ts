@@ -77,7 +77,7 @@ export interface PropertyDto {
 }
 
 export interface ValuationAdjustment {
-  key: 'renovation' | 'newBuild' | 'oldBuild' | 'tags' | 'floor';
+  key: 'renovation' | 'newBuild' | 'oldBuild' | 'brands' | 'tags' | 'floor';
   pct: number;
 }
 
@@ -87,6 +87,28 @@ export interface ComparableDeal {
   sqft: number;
   dealPrice: number;
   dealDate: string;
+  /** Metres from the property, when the deal has coordinates. */
+  distanceM?: number;
+}
+
+/** How local the comparable deals behind an estimate are. */
+export type ValuationScope = 'street' | 'radius' | 'city';
+
+export interface NearbyDealsDto {
+  /** Null when there are too few deals to show. */
+  scope: ValuationScope | null;
+  deals: ComparableDeal[];
+}
+
+export type PriceAdviceAction = 'hold' | 'reduce' | 'raise';
+
+export interface PriceAdviceDto {
+  action: PriceAdviceAction;
+  /** Price to apply for "reduce" / "raise"; the current asking price for "hold". */
+  suggestedPrice: number;
+  /** Suggested change vs. the current asking price, in percent. */
+  deltaPct: number;
+  reason: 'aboveRange' | 'aboveMarketSlowInterest' | 'belowMarketStrongInterest' | 'onTrack';
 }
 
 export interface ValuationResult {
@@ -97,6 +119,8 @@ export interface ValuationResult {
   pricePerSqm: number;
   comparablesCount: number;
   confidence: 'high' | 'medium' | 'low';
+  /** Absent on valuations stored before comparable tiers existed. */
+  scope?: ValuationScope;
   adjustments: ValuationAdjustment[];
   comparables: ComparableDeal[];
   computedAt: string;
@@ -173,6 +197,8 @@ export interface PropertyStatsDto {
   paidLeads: number;
   matchingBuyers: number;
   askingVsMarketPct: number | null;
+  /** Null when the listing has no valuation or no asking price. */
+  priceAdvice: PriceAdviceDto | null;
   dailyViews: { date: string; views: number; likes: number }[];
 }
 

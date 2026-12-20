@@ -74,6 +74,8 @@ model City {
   nameEn String @map("name_en")
   lat    Float
   lng    Float
+  /// CBS locality code, used to query government deal sources.
+  govCode Int?  @map("gov_code")
 
   streets     Street[]
   properties  Property[]
@@ -241,9 +243,16 @@ model GovernmentDeal {
   blockParcel String   @map("block_parcel")
   buildYear   Int?     @map("build_year")
   floor       Int?
+  lat         Float?
+  lng         Float?
+  /// Where the row came from: "seed" (demo data), "nadlan" or "file".
+  source      String   @default("seed")
+  /// Id of the deal in its source system; makes imports idempotent.
+  externalId  String?  @map("external_id")
 
   cityRef City? @relation(fields: [cityId], references: [id])
 
+  @@unique([source, externalId])
   @@index([cityId, dealDate])
   @@map("government_deals")
 }

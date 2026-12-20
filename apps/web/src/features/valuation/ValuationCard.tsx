@@ -58,6 +58,7 @@ export function ValuationCard({ valuation, asking }: { valuation: ValuationResul
           {t('wizard.pricePerSqm', { value: formatNumber(valuation.pricePerSqm) })} ·{' '}
           {t('wizard.basedOn', { n: valuation.comparablesCount })}
         </div>
+        {valuation.scope && <div className="mt-1 text-xs text-ink-300">{t(`wizard.scope.${valuation.scope}`)}</div>}
       </div>
 
       <div className="px-5 pb-5">
@@ -104,6 +105,7 @@ export function ValuationCard({ valuation, asking }: { valuation: ValuationResul
                         <div className="font-semibold text-ink-800">{c.street}</div>
                         <div className="text-xs text-ink-500">
                           {formatNumber(c.rooms)} {t('common.roomsShort')} · {c.sqft} {t('common.sqm')} · {formatDate(c.dealDate, { month: 'short', year: 'numeric' })}
+                          {c.distanceM != null && <> · {t('dashboard.nearbyDeals.away', { m: formatNumber(c.distanceM) })}</>}
                         </div>
                       </div>
                       <div className="tabular font-bold">{formatPrice(c.dealPrice, { compact: true })}</div>

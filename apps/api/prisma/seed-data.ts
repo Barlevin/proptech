@@ -1,3 +1,5 @@
+import { EVEN_YEHUDA_STREETS } from './even-yehuda-streets';
+
 export interface SeedStreet {
   he: string;
   en: string;
@@ -18,6 +20,21 @@ export interface SeedCity {
   dealWeight: number;
   streets: SeedStreet[];
 }
+
+/** CBS locality codes, used to query government deal sources. */
+export const GOV_CODES: Record<string, number> = {
+  'tel-aviv': 5000,
+  'ramat-gan': 8600,
+  herzliya: 6400,
+  raanana: 8700,
+  jerusalem: 3000,
+  haifa: 4000,
+  'rishon-lezion': 8300,
+  'petah-tikva': 7900,
+  netanya: 7400,
+  'beer-sheva': 9000,
+  'even-yehuda': 182,
+};
 
 export const CITIES: SeedCity[] = [
   {
@@ -171,6 +188,19 @@ export const CITIES: SeedCity[] = [
       { he: 'שדרות טוביהו', en: 'Tuvyahu Blvd', lat: 31.248, lng: 34.772, premium: 1.05 },
       { he: 'הרצל', en: 'Herzl', lat: 31.24, lng: 34.79, premium: 0.92 },
     ],
+  },
+  {
+    // Pilot town. Official street list only; no demo deals are generated (dealWeight 0), so valuations
+    // here stay empty until real deals are imported with `pnpm deals:import --city=even-yehuda`.
+    // Street coordinates are not published: all streets sit at the town centre until a geocoder is wired in.
+    slug: 'even-yehuda',
+    he: 'אבן יהודה',
+    en: 'Even Yehuda',
+    lat: 32.2667,
+    lng: 34.8883,
+    pricePerSqm: 30000,
+    dealWeight: 0,
+    streets: EVEN_YEHUDA_STREETS.map((he) => ({ he, en: he, lat: 32.2667, lng: 34.8883, premium: 1 })),
   },
 ];
 

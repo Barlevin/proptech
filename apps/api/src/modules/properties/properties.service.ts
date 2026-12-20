@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client';
 import {
   propertyInputSchema,
   type InterestedBuyerDto,
+  type NearbyDealsDto,
   type PropertyCreate,
   type PropertyDraft,
   type PropertyStatsDto,
@@ -15,7 +16,8 @@ import { prisma } from '../../lib/prisma';
 import type { AuthUser } from '../../middleware/auth';
 import { geoProvider } from '../../providers/geo';
 import { storageProvider } from '../../providers/storage';
-import { valuateForCity } from '../valuation/valuation.service';
+import { nearbyDealsForCity, valuateForCity } from '../valuation/valuation.service';
+import { computePriceAdvice } from './price-advice';
 import { propertyInclude, toPropertyDto, type PropertyWithRelations } from './properties.mapper';
 
 const MAX_IMAGES = 12;
@@ -95,6 +97,10 @@ export async function runValuation(user: AuthUser, id: string): Promise<Valuatio
     buildYear: p.buildYear,
     renovationYear: p.renovationYear,
     tags: (p.tagsJson as PropertyDraft['tags']) ?? [],
+    kitchenBrand: p.kitchenBrand,
+    brands: Array.isArray(p.brandsJson) ? (p.brandsJson as string[]) : [],
+    lat: p.geoLat,
+    lng: p.geoLng,
   });
   await prisma.property.update({
     where: { id },
@@ -213,8 +219,26 @@ export async function propertyStats(user: AuthUser, id: string): Promise<Propert
       p.askingPrice && p.systemValPrice
         ? Math.round(((p.askingPrice - p.systemValPrice) / p.systemValPrice) * 1000) / 10
         : null,
+    priceAdvice: computePriceAdvice({
+      dealType: p.dealType,
+      askingPrice: p.askingPrice,
+      valuation: (p.valuationJson as ValuationResult | null) ?? null,
+      daysLive: p.publishedAt ? Math.floor((Date.now() - p.publishedAt.getTime()) / 86400000) : null,
+      views,
+      likes,
+    }),
     dailyViews: days,
   };
+}
+
+export async function nearbyDeals(user: AuthUser, id: string): Promise<NearbyDealsDto> {
+  const p = await loadOwnedProperty(user, id);
+  return nearbyDealsForCity(prisma, p.cityId, {
+    rooms: p.rooms,
+    streetName: p.streetName,
+    lat: p.geoLat,
+    lng: p.geoLng,
+  });
 }
 
 export async function interestedBuyers(user: AuthUser, id: string): Promise<InterestedBuyerDto[]> {

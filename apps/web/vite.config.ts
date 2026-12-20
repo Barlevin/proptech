@@ -55,12 +55,15 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // Leading dot allows the domain and all subdomains, so a new tunnel URL needs no config change.
+    allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '4d2a-46-117-132-173.ngrok-free.app'],
     proxy: {
       '/api': { target: API, changeOrigin: true },
       '/uploads': { target: API, changeOrigin: true },
     },
   },
   preview: {
+    allowedHosts: ['.trycloudflare.com', '.ngrok-free.app'],
     proxy: {
       '/api': { target: API, changeOrigin: true },
       '/uploads': { target: API, changeOrigin: true },

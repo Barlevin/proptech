@@ -19,6 +19,9 @@ const envSchema = z.object({
   PAYMENT_PROVIDER: z.enum(['mock']).default('mock'),
   PAYMENT_WEBHOOK_SECRET: z.string().min(8),
   STORAGE_PROVIDER: z.enum(['local']).default('local'),
+  /** Default source for `pnpm deals:import`. "mock" keeps the seeded demo deals and imports nothing. */
+  DEALS_PROVIDER: z.enum(['mock', 'nadlan']).default('mock'),
+  NADLAN_BASE_URL: z.string().default('https://api.nadlan.gov.il'),
   AUTO_APPROVE_LISTINGS: bool,
   DEMO_MODE: bool,
 });

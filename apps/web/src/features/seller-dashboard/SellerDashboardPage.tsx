@@ -28,6 +28,8 @@ import { useSession } from '../../stores/session';
 import { MarketPositionBar } from '../valuation/MarketPositionBar';
 import { useMyProperties } from '../seller-onboarding/api';
 import { InterestedBuyerRow } from './InterestedBuyerRow';
+import { NearbyDealsCard } from './NearbyDealsCard';
+import { PriceAdviceCard } from './PriceAdviceCard';
 import { useInterestedBuyers, usePropertyStats } from './api';
 
 const STATUS_TONE = { draft: 'neutral', pending: 'amber', active: 'mint', sold: 'ink', rejected: 'coral' } as const;
@@ -181,6 +183,10 @@ function PropertyOverview({ property }: { property: PropertyDto }) {
               {marketText && <p className="text-sm font-medium text-ink-700">{marketText}</p>}
             </Card>
           )}
+
+          {stats?.priceAdvice && <PriceAdviceCard property={property} advice={stats.priceAdvice} />}
+
+          <NearbyDealsCard propertyId={property.id} />
 
           {stats && (
             <Card>

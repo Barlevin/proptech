@@ -7,6 +7,7 @@ import {
   CITIES,
   DESCRIPTIONS,
   FIRST_NAMES,
+  GOV_CODES,
   HOUSE_IMAGES,
   INTERIOR_IMAGES,
   KITCHEN_IMAGES,
@@ -105,6 +106,7 @@ async function seedGeo() {
         nameEn: c.en,
         lat: c.lat,
         lng: c.lng,
+        govCode: GOV_CODES[c.slug] ?? null,
         streets: {
           create: c.streets.map((s) => ({ nameHe: s.he, nameEn: s.en, lat: s.lat, lng: s.lng })),
         },
@@ -141,6 +143,10 @@ async function seedDeals(cityIds: Map<string, number>) {
         blockParcel: `${Math.round(between(6000, 7400))}/${Math.round(between(1, 400))}`,
         buildYear,
         floor: Math.round(between(0, 12)),
+        // Roughly within 300 m of the street's reference point, so radius matching works on demo data.
+        lat: street.lat + between(-0.003, 0.003),
+        lng: street.lng + between(-0.003, 0.003),
+        source: 'seed',
       });
     }
   }
@@ -188,7 +194,16 @@ async function main() {
   const dealsByCity = new Map<number, DealSample[]>();
   for (const d of deals) {
     const list = dealsByCity.get(d.cityId!) ?? [];
-    list.push({ street: d.street, rooms: d.rooms, sqft: d.sqft, dealPrice: d.dealPrice, dealDate: d.dealDate as Date });
+    list.push({
+      street: d.street,
+      rooms: d.rooms,
+      sqft: d.sqft,
+      dealPrice: d.dealPrice,
+      dealDate: d.dealDate as Date,
+      lat: d.lat,
+      lng: d.lng,
+      buildYear: d.buildYear,
+    });
     dealsByCity.set(d.cityId!, list);
   }
 
@@ -228,8 +243,28 @@ async function main() {
       ? (['elevator', 'balcony', 'airConditioning', 'storage'] as PropertyTag[])
       : tagsFor(spec);
 
+    const geoLat = street.lat + between(-0.002, 0.002);
+    const geoLng = street.lng + between(-0.002, 0.002);
+    const kitchenBrand = isDemo ? 'Scavolini' : pick(KITCHEN_BRANDS);
+    const brands = isDemo
+      ? ['Caesarstone', 'Grohe', 'Tadiran']
+      : [...new Set([pick(FINISH_BRANDS), pick(FINISH_BRANDS), pick(FINISH_BRANDS)])];
+
     const valuation = computeValuation(
-      { dealType, rooms, sqftBuilt: sqm, streetName: street.nameHe, floor, buildYear, renovationYear, tags },
+      {
+        dealType,
+        rooms,
+        sqftBuilt: sqm,
+        streetName: street.nameHe,
+        floor,
+        buildYear,
+        renovationYear,
+        tags,
+        kitchenBrand,
+        brands,
+        lat: geoLat,
+        lng: geoLng,
+      },
       dealsByCity.get(cityId) ?? [],
     );
     const estimate = valuation?.estimate ?? 0;
@@ -247,18 +282,16 @@ async function main() {
         address: `${street.nameHe} ${houseNumber}, ${city.he}`,
         floor,
         totalFloors,
-        geoLat: street.lat + between(-0.002, 0.002),
-        geoLng: street.lng + between(-0.002, 0.002),
+        geoLat,
+        geoLng,
         rooms,
         sqftBuilt: sqm,
         sqftLot: lot,
         basementSqft: lot && chance(0.6) ? Math.round(between(25, 60)) : null,
         buildYear,
         renovationYear,
-        kitchenBrand: isDemo ? 'Scavolini' : pick(KITCHEN_BRANDS),
-        brandsJson: isDemo
-          ? ['Caesarstone', 'Grohe', 'Tadiran']
-          : [...new Set([pick(FINISH_BRANDS), pick(FINISH_BRANDS), pick(FINISH_BRANDS)])],
+        kitchenBrand,
+        brandsJson: brands,
         tagsJson: tags,
         description: isDemo
           ? 'דירת 4 חדרים משופצת בלב דיזנגוף, קומה רביעית עם מעלית, מרפסת שמש פונה מערבה ומטבח Scavolini חדש.'

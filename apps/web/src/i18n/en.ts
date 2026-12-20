@@ -192,8 +192,14 @@ export const en: Messages = {
       renovation: 'Recent renovation',
       newBuild: 'New building',
       oldBuild: 'Older building',
+      brands: 'Premium brands',
       tags: 'In-demand features',
       floor: 'High floor with elevator',
+    },
+    scope: {
+      street: 'Based on deals on the same street',
+      radius: 'Based on deals within 500 m',
+      city: 'Not enough nearby deals, so this is based on deals across the city',
     },
     comparables: 'Comparable deals',
     publish: 'Publish listing',
@@ -236,6 +242,32 @@ export const en: Messages = {
     continueDraft: 'Continue editing',
     draftNotice: "This listing isn't published yet. Complete the details to go live.",
     addListing: 'Another home',
+    nearbyDeals: {
+      title: 'Recent deals nearby',
+      scope: {
+        street: 'On the same street',
+        radius: 'Within 500 m',
+        city: 'Across the city (not enough nearby deals)',
+      },
+      away: '{{m}} m',
+      empty: 'Not enough deals in your area to show yet',
+    },
+    priceAdvice: {
+      title: 'Price recommendation',
+      action: {
+        hold: 'Stay at your current price',
+        reduce: 'Consider lowering to {{price}} ({{pct}}%)',
+        raise: 'You could raise it to {{price}} (+{{pct}}%)',
+      },
+      reason: {
+        aboveRange: 'Your price is above the market range, and buyers filter such listings out.',
+        aboveMarketSlowInterest: 'Your price is above market and interest is low. A small cut improves your chance of closing.',
+        belowMarketStrongInterest: 'Your price is below market and interest is strong. You could ask for more.',
+        onTrack: 'Your price fits the market and the level of interest.',
+      },
+      apply: 'Update price',
+      applied: 'Price updated',
+    },
   },
   interested: {
     title: 'Interested buyers',
